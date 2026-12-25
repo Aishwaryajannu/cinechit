@@ -5,7 +5,7 @@ export const demoProfiles = [
   { id: 'u3', name: 'Suggester 2', created_by: 'u1' },
 ];
 
-const m = (tmdb_id, title, year, genre, overview) => ({ tmdb_id, title, year, genre, overview, poster_path: null });
+const m = (tmdb_id, title, year, genre, overview) => ({ tmdb_id, title, year, genre, overview, poster_path: null, media_type: 'movie' });
 
 export const demoMovies = [
   m(27205, 'Inception', '2010', 'Action', 'A thief who steals secrets through dreams is asked to plant an idea instead.'),
@@ -17,4 +17,6 @@ export const demoMovies = [
   m(129, 'Spirited Away', '2001', 'Animation', 'A girl must work in a bathhouse for spirits to free her parents.'),
   m(13, 'Forrest Gump', '1994', 'Drama', 'A man with a simple outlook lives through decades of change.'),
   m(120, 'The Lord of the Rings: The Fellowship of the Ring', '2001', 'Adventure', 'A hobbit sets out to destroy a ring of great power.'),
+  { ...m(1396, 'Breaking Bad', '2008', 'Drama', 'A chemistry teacher turns to crime to provide for his family.'), media_type: 'tv' },
+  { ...m(66732, 'Stranger Things', '2016', 'Sci-Fi & Fantasy', 'Children in a small town uncover a hidden and dangerous world.'), media_type: 'tv' },
 ];

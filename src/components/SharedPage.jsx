@@ -48,7 +48,7 @@ export default function SharedPage({ token }) {
   };
 
   const open = list?.movies?.find((m) => m.id === openId);
-  const load = async (tmdbId) => (isDemo || tmdbId < 0 ? watchProviders(tmdbId) : readProviders(await sharedProviders(token, tmdbId)));
+  const load = async (tmdbId, type) => (isDemo || tmdbId < 0 ? watchProviders(tmdbId, type) : readProviders(await sharedProviders(token, tmdbId, type)));
 
   return (
     <div className="min-h-screen">
@@ -66,11 +66,11 @@ export default function SharedPage({ token }) {
         {list?.movies && (
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
             <h1 className="font-display text-3xl sm:text-4xl">{list.fromName} picked these for you, {list.guestName}</h1>
-            <p className="mt-2 mb-8 text-muted">Choose a movie to see where to watch it, and tick it off when you have seen it. No account needed.</p>
-            <GenreShelves rows={list.movies} onOpen={setOpenId} emptyText="No movies have been added yet." />
+            <p className="mt-2 mb-8 text-muted">Choose a title to see where to watch it, and tick it off when you have seen it. No account needed.</p>
+            <GenreShelves rows={list.movies} onOpen={setOpenId} emptyText="Nothing has been added yet." />
 
             <section className="mt-14 max-w-sm border-t border-line pt-8">
-              <h2 className="font-display text-2xl">Want to suggest movies too?</h2>
+              <h2 className="font-display text-2xl">Want to suggest too?</h2>
               <p className="mt-1 text-sm text-muted">A username and password are enough. This list moves into your account.</p>
               <AnimatePresence mode="wait">
                 {joining ? (

@@ -37,7 +37,7 @@ export default function GenreShelves({ rows, onOpen, emptyText, caption }) {
                       )}
                     </motion.div>
                     <span className="mt-2 block text-sm font-medium leading-snug">{movie.title}</span>
-                    <span className="block text-xs text-muted">{[movie.year, ordered.includes(movie) && movie.genre, movie.status === 'watched' && 'completed'].filter(Boolean).join(', ')}</span>
+                    <span className="block text-xs text-muted">{[movie.media_type === 'tv' && 'Series', movie.year, ordered.includes(movie) && movie.genre, movie.status === 'watched' && 'Watched'].filter(Boolean).join(', ')}</span>
                     {caption && <span className="mt-1 block text-xs text-velvet">{caption(movie)}</span>}
                   </button>
                 </motion.li>

@@ -40,13 +40,14 @@ export default async function handler(req, res) {
 
   if (list.claimed_at) return res.status(200).json({ claimed: true });
 
-  // Where to watch, only for a movie that is in this list.
+  // Where to watch, only for a title that is in this list.
   const watch = Number(params.get('watch'));
+  const type = params.get('type') === 'tv' ? 'tv' : 'movie';
   if (watch) {
-    const { data: inList } = await admin.from('suggestions').select('id').eq('list_id', list.id).eq('tmdb_id', watch).maybeSingle();
+    const { data: inList } = await admin.from('suggestions').select('id').eq('list_id', list.id).eq('tmdb_id', watch).eq('media_type', type).maybeSingle();
     if (!inList || watch < 0) return res.status(404).json({ error: 'That movie is not in this list.' });
     try {
-      const upstream = await fetch(`https://api.tmdb.org/3/movie/${watch}/watch/providers`, {
+      const upstream = await fetch(`https://api.tmdb.org/3/${type}/${watch}/watch/providers`, {
         headers: { Authorization: `Bearer ${process.env.TMDB_TOKEN}`, accept: 'application/json' },
         signal: AbortSignal.timeout(8000),
       });
@@ -58,7 +59,7 @@ export default async function handler(req, res) {
 
   const { data: from } = await admin.from('profiles').select('name').eq('id', list.created_by).maybeSingle();
   const { data: movies } = await admin.from('suggestions')
-    .select('id, tmdb_id, title, year, genre, overview, poster_path, status, priority')
+    .select('id, tmdb_id, media_type, title, year, genre, overview, poster_path, status, priority')
     .eq('list_id', list.id).order('created_at', { ascending: false });
   return res.status(200).json({ guestName: list.guest_name, fromName: from?.name, movies: movies || [] });
 }

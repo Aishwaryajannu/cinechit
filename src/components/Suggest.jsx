@@ -34,7 +34,7 @@ export default function Suggest({ me, profiles, lists, rows, run, onOpen }) {
 
   return (
     <>
-      <h1 className="font-display text-4xl">Suggest a movie</h1>
+      <h1 className="font-display text-4xl">Suggest a movie or series</h1>
       <div className="mt-6 max-w-2xl space-y-5">
         <Search onPick={(picked) => { setMovie(picked); setPriority(null); }} />
         <AnimatePresence mode="wait">
@@ -48,7 +48,7 @@ export default function Suggest({ me, profiles, lists, rows, run, onOpen }) {
                 <Poster movie={movie} className="w-24 shrink-0 self-start rounded-md" />
                 <div className="min-w-0 flex-1">
                   <h2 className="font-display text-2xl leading-tight">{movie.title}</h2>
-                  <p className="text-sm text-muted">{[movie.year, movie.genre].filter(Boolean).join(', ')}</p>
+                  <p className="text-sm text-muted">{[movie.media_type === 'tv' ? 'Series' : 'Movie', movie.year, movie.genre].filter(Boolean).join(', ')}</p>
                   <p className="mt-2 line-clamp-3 text-sm leading-relaxed">{movie.overview}</p>
                   <div className="mt-4"><PrioritySelect value={priority} onChange={setPriority} /></div>
                   <div className="mt-3 flex flex-wrap gap-3">
@@ -74,7 +74,7 @@ export default function Suggest({ me, profiles, lists, rows, run, onOpen }) {
             <button key={p.id} onClick={() => setToId(p.id)} aria-pressed={selected} className="relative rounded-lg border border-line bg-white p-4 text-left transition-colors hover:border-muted">
               {selected && <motion.span layoutId="selected-box" className="absolute -inset-px rounded-lg border-2 border-velvet" />}
               <span className="block font-medium">{label(p)}{p.guest && <span className="font-normal text-muted"> (guest)</span>}</span>
-              <span className="text-sm text-muted">{list.length - done} to watch, {done} completed</span>
+              <span className="text-sm text-muted">{list.length - done} to watch, {done} Watched</span>
             </button>
           );
         })}
@@ -96,7 +96,7 @@ export default function Suggest({ me, profiles, lists, rows, run, onOpen }) {
         rows={listFor(to)}
         onOpen={onOpen}
         caption={(r) => `From ${r.suggested_by === me.id ? 'you' : profiles.find((p) => p.id === r.suggested_by)?.name}`}
-        emptyText="Nothing here yet. Search for a movie above to start this list."
+        emptyText="Nothing here yet. Search above to start this list."
       />
     </>
   );

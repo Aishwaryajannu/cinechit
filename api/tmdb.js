@@ -2,7 +2,7 @@
 // (some internet providers block it) and the token stays private.
 import { createClient } from '@supabase/supabase-js';
 
-const ALLOWED = [/^\/search\/movie$/, /^\/genre\/movie\/list$/, /^\/movie\/\d+\/watch\/providers$/];
+const ALLOWED = [/^\/search\/multi$/, /^\/genre\/(movie|tv)\/list$/, /^\/(movie|tv)\/\d+\/watch\/providers$/];
 
 export default async function handler(req, res) {
   const { VITE_SUPABASE_URL: url, VITE_SUPABASE_ANON_KEY: key, TMDB_TOKEN: token } = process.env;

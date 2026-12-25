@@ -16,7 +16,7 @@ export default function MovieDialog({ movie, me, profiles = [], lists = [], run,
 
   useEffect(() => {
     let live = true;
-    loadProviders(movie.tmdb_id).then((w) => live && setWatch(w)).catch((e) => live && setError(e.message));
+    loadProviders(movie.tmdb_id, movie.media_type || 'movie').then((w) => live && setWatch(w)).catch((e) => live && setError(e.message));
     return () => { live = false; };
   }, [movie.tmdb_id]);
 
@@ -39,7 +39,7 @@ export default function MovieDialog({ movie, me, profiles = [], lists = [], run,
           <Poster movie={movie} className="w-24 shrink-0 self-start rounded-md sm:w-36" />
           <div className="min-w-0">
             <h2 id="movie-title" className="font-display text-2xl leading-tight sm:text-3xl">{movie.title}</h2>
-            <p className="mt-1 text-sm text-muted">{[movie.year, movie.genre].filter(Boolean).join(', ')}</p>
+            <p className="mt-1 text-sm text-muted">{[movie.media_type === 'tv' && 'Series', movie.year, movie.genre].filter(Boolean).join(', ')}</p>
             {me && <p className="text-sm text-muted">Suggested by {nameOf(movie.suggested_by)} to {receiver}</p>}
             <p className="mt-3 text-sm leading-relaxed">{movie.overview}</p>
           </div>
@@ -54,7 +54,7 @@ export default function MovieDialog({ movie, me, profiles = [], lists = [], run,
         <h3 className="mt-6 mb-3 font-display text-xl">Where to watch</h3>
         {error && <p className="text-sm text-velvet">{error}</p>}
         {!watch && !error && <p className="text-sm text-muted">Checking streaming services.</p>}
-        {watch && !watch.providers.length && <p className="text-sm text-muted">No streaming service is listed for this movie in your country.</p>}
+        {watch && !watch.providers.length && <p className="text-sm text-muted">No streaming service is listed for this title in your country.</p>}
         {watch?.sample && <p className="mb-2 text-xs text-muted">Sample services shown in preview mode.</p>}
         <ul className="grid gap-2 sm:grid-cols-2">
           {watch?.providers.map((p, i) => (
@@ -78,18 +78,18 @@ export default function MovieDialog({ movie, me, profiles = [], lists = [], run,
         <button onClick={onClose} className="text-sm text-muted hover:text-ink">Close</button>
         {onToggle && (
           <button onClick={onToggle} className="rounded-md bg-velvet px-4 py-2 text-sm text-white transition-colors hover:bg-velvet-dark">
-            {watched ? 'Move back to To watch' : 'Mark as completed'}
+            {watched ? 'Move back to To watch' : 'Mark as watched'}
           </button>
         )}
         {me && me.id === movie.suggested_to && (
           <button
             onClick={async () => {
-              const ok = await run(() => setStatus(movie.id, watched ? 'pending' : 'watched'), watched ? 'Moved back to your list.' : 'Marked as completed.');
+              const ok = await run(() => setStatus(movie.id, watched ? 'pending' : 'watched'), watched ? 'Moved back to your list.' : 'Marked as watched.');
               if (ok) onClose();
             }}
             className="rounded-md bg-velvet px-4 py-2 text-sm text-white transition-colors hover:bg-velvet-dark"
           >
-            {watched ? 'Move back to To watch' : 'Mark as completed'}
+            {watched ? 'Move back to To watch' : 'Mark as watched'}
           </button>
         )}
         {me && me.id === movie.suggested_by && (

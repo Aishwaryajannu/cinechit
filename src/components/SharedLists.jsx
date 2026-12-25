@@ -27,7 +27,7 @@ export default function SharedLists({ me, lists, rows, run, onOpen }) {
 
   return (
     <div className="max-w-3xl">
-      <p className="text-muted">The person opens your link and sees the movies without signing up.</p>
+      <p className="text-muted">The person opens your link and sees your picks without signing up.</p>
       <form onSubmit={create} className="mt-4 flex flex-wrap items-end gap-3">
         <label className="block w-full text-sm sm:w-72">Person's name
           <input className="field mt-1" required maxLength={40} value={name} onChange={(e) => setName(e.target.value)} />
@@ -64,7 +64,7 @@ export default function SharedLists({ me, lists, rows, run, onOpen }) {
                 </button>
               </div>
             </div>
-            <GenreShelves rows={movies} onOpen={onOpen} emptyText="Add a few movies above, then copy the link." />
+            <GenreShelves rows={movies} onOpen={onOpen} emptyText="Add a few titles above, then copy the link." />
           </motion.section>
         )}
       </AnimatePresence>

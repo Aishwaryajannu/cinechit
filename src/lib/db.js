@@ -24,7 +24,7 @@ const listsDemo = () => load('lists', []);
 const newToken = () => crypto.randomUUID().replaceAll('-', '');
 
 const check = ({ data, error }) => {
-  if (error) throw new Error(error.code === '23505' ? 'This movie is already in that list.' : error.message);
+  if (error) throw new Error(error.code === '23505' ? 'This is already in that list.' : error.message);
   return data;
 };
 
@@ -84,7 +84,7 @@ export async function addSuggestion(movie, fromId, receiver) {
   const row = { ...movie, suggested_by: fromId, ...receiver };
   if (!isDemo) return check(await supabase.from('suggestions').insert(row));
   const [[column, value]] = Object.entries(receiver);
-  if (rowsDemo().some((r) => r[column] === value && r.tmdb_id === movie.tmdb_id)) throw new Error('This movie is already in that list.');
+  if (rowsDemo().some((r) => r[column] === value && r.tmdb_id === movie.tmdb_id && (r.media_type || 'movie') === movie.media_type)) throw new Error('This is already in that list.');
   save('rows', [{ ...row, id: crypto.randomUUID(), status: 'pending', created_at: new Date().toISOString() }, ...rowsDemo()]);
 }
 
@@ -137,7 +137,7 @@ export async function getShared(token) {
   };
 }
 
-export const sharedProviders = (token, tmdbId) => request(`/api/share?token=${encodeURIComponent(token)}&watch=${tmdbId}`);
+export const sharedProviders = (token, tmdbId, type = 'movie') => request(`/api/share?token=${encodeURIComponent(token)}&watch=${tmdbId}&type=${type}`);
 
 export async function setSharedStatus(token, id, status) {
   if (isDemo) return setStatus(id, status);

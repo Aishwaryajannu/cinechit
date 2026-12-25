@@ -10,7 +10,7 @@ import People from './components/People';
 import MovieDialog from './components/MovieDialog';
 import SharedPage from './components/SharedPage';
 
-const TABS = [['mine', 'My movies'], ['suggest', 'Suggest'], ['people', 'Invite']];
+const TABS = [['mine', 'My list'], ['suggest', 'Suggest'], ['people', 'Invite']];
 
 const query = new URLSearchParams(window.location.search);
 

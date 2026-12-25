@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { manualMovie, searchMovies } from '../lib/tmdb';
 import Poster from './Poster';
 
-/** Type-ahead movie search. Calls onPick with the chosen movie. */
+/** Type-ahead search for movies and series. Calls onPick with the chosen one. */
 export default function Search({ onPick }) {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState([]);
@@ -40,12 +40,12 @@ export default function Search({ onPick }) {
 
   return (
     <div className="relative">
-      <label htmlFor="search" className="mb-1 block text-sm">Movie name</label>
+      <label htmlFor="search" className="mb-1 block text-sm">Movie or series name</label>
       <input
         id="search" className="field text-lg" value={query} autoComplete="off" placeholder="Start typing a title"
         onChange={(e) => setQuery(e.target.value)} onKeyDown={onKeyDown}
         role="combobox" aria-expanded={results.length > 0} aria-controls="search-results"
-        aria-activedescendant={results[active] ? `result-${results[active].tmdb_id}` : undefined}
+        aria-activedescendant={results[active] ? `result-${results[active].media_type}-${results[active].tmdb_id}` : undefined}
       />
       <AnimatePresence>
         {query.trim().length >= 2 && (
@@ -55,26 +55,28 @@ export default function Search({ onPick }) {
             className="absolute z-20 mt-2 max-h-96 w-full overflow-auto rounded-lg border border-line bg-white shadow-xl"
           >
             {status === 'loading' && !results.length && <li className="p-4 text-sm text-muted">Searching.</li>}
-            {status === 'done' && !results.length && <li className="p-4 text-sm text-muted">No movie found with that name. Check the spelling.</li>}
+            {status === 'done' && !results.length && <li className="p-4 text-sm text-muted">Nothing found with that name. Check the spelling.</li>}
             {!['idle', 'loading', 'done'].includes(status) && <li className="p-4 text-sm text-velvet">{status}</li>}
             {results.map((movie, i) => (
               <li
-                key={movie.tmdb_id} id={`result-${movie.tmdb_id}`} role="option" aria-selected={i === active}
+                key={`${movie.media_type}-${movie.tmdb_id}`} id={`result-${movie.media_type}-${movie.tmdb_id}`} role="option" aria-selected={i === active}
                 onMouseEnter={() => setActive(i)} onClick={() => pick(movie)}
                 className={`flex cursor-pointer items-center gap-3 px-3 py-2 transition-colors ${i === active ? 'bg-paper' : ''}`}
               >
                 <Poster movie={movie} className="w-10 shrink-0 rounded [&>span]:hidden" />
                 <span>
                   <span className="block font-medium">{movie.title}</span>
-                  <span className="text-sm text-muted">{[movie.original_title, movie.year, movie.language, movie.genre].filter(Boolean).join(', ')}</span>
+                  <span className="text-sm text-muted">{[movie.media_type === 'tv' ? 'Series' : 'Movie', movie.original_title, movie.year, movie.language, movie.genre].filter(Boolean).join(', ')}</span>
                 </span>
               </li>
             ))}
             {(status === 'done' || status !== 'idle' && status !== 'loading') && (
               <li className="border-t border-line">
-                <button type="button" onClick={() => pick(manualMovie(query))} className="w-full px-3 py-3 text-left text-sm text-velvet hover:bg-paper">
-                  Not listed? Add "{query.trim()}" by name
-                </button>
+                {[['movie', 'movie'], ['tv', 'series']].map(([type, word]) => (
+                  <button key={type} type="button" onClick={() => pick(manualMovie(query, type))} className="block w-full px-3 py-3 text-left text-sm text-velvet hover:bg-paper">
+                    Not listed? Add "{query.trim()}" as a {word}
+                  </button>
+                ))}
               </li>
             )}
           </motion.ul>
